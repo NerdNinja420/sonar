@@ -1,0 +1,126 @@
+#include "i2c.h"
+#include "oled.h"
+#include "reg.h"
+#include "startup.h"
+#include "uart.h"
+#include "utils.h"
+#include <stdint.h>
+#include <sys/types.h>
+
+#define TRIG_PIN 2u
+#define ECHO_PIN 3u
+
+#define SPEED_OF_SOUND 343u // mm/ms or also m/s, in air at 20 degrees
+
+#define NUM_SAMPLE 8
+#define NUM_SAMPLE_PER_DISTANCE 21
+
+static const uint32_t distances[NUM_SAMPLE] = {15, 13, 11, 10, 8, 6, 5, 4}; // in cm, y
+static uint32_t times[NUM_SAMPLE];                                          // t
+static uint32_t measurements[NUM_SAMPLE_PER_DISTANCE];
+
+static void init_pins(void) {
+    *PADS_BANK0_GPIO(TRIG_PIN) &= ~(1 << 8);
+    *SIO_GPIO_OE_SET |= 1 << TRIG_PIN;
+
+    *PADS_BANK0_GPIO(ECHO_PIN) &= ~(1 << 8);
+    *PADS_BANK0_GPIO(ECHO_PIN) |= 1 << 6;
+
+    *IO_BANK0_CTRL_GPIO(TRIG_PIN) = 0x05;
+    *IO_BANK0_CTRL_GPIO(ECHO_PIN) = 0x05;
+}
+
+static uint32_t total_cycles(void) {
+    *SIO_GPIO_OUT |= 1 << TRIG_PIN;
+    delay_us(10);
+    *SIO_GPIO_OUT &= ~(1 << TRIG_PIN);
+
+    uint32_t echo_rise_at = 0;
+    while (!(*SIO_GPIO_IN & (1 << ECHO_PIN)));
+    echo_rise_at = cycles();
+    while (*SIO_GPIO_IN & (1 << ECHO_PIN));
+
+    return cycles() - echo_rise_at;
+}
+
+static uint64_t sum(const uint32_t *data, uint32_t len) {
+    uint32_t sum = 0;
+    for (uint32_t i = 0; i < len; i++) sum += data[i];
+
+    return sum;
+}
+
+static float sample_mean(const uint32_t *data, uint32_t len) {
+    return (float)sum(data, len) / len;
+}
+
+static float param_beta1() {
+    uint64_t xy = 0;
+    for (uint32_t i = 0; i < NUM_SAMPLE; i++) xy += times[i] * distances[i];
+
+    uint64_t xx = 0;
+    for (uint32_t i = 0; i < NUM_SAMPLE; i++) xx += times[i] * times[i];
+
+    int64_t numerator = NUM_SAMPLE * xy - sum(times, NUM_SAMPLE) * sum(distances, NUM_SAMPLE);
+    int64_t denominator = NUM_SAMPLE * xx - (sum(times, NUM_SAMPLE) * sum(times, NUM_SAMPLE));
+
+    return (float)numerator / denominator;
+}
+
+static float param_beta0() {
+    return sample_mean(distances, NUM_SAMPLE) - param_beta1() * sample_mean(times, NUM_SAMPLE);
+}
+
+/* Performs insertion sort on the `uint32_t *data` modifying it. */
+static void insertion_sort(uint32_t *data, uint32_t len) {
+    for (uint32_t i = 0; i < len; i++) {
+        uint32_t key = data[i];
+        int32_t j = i - 1;
+        while (j >= 0 && data[j] > key) {
+            data[j + 1] = data[j];
+            j--;
+        }
+        data[j + 1] = key;
+    }
+}
+
+int main(void) {
+    uart_init(115200);
+    i2c_init();
+    oled_init();
+    init_pins();
+
+    oled_fill();
+    oled_blit();
+
+    for (uint32_t i = 0; i < NUM_SAMPLE; i++) {
+        uart_puts("Place the object at distance %lu cm, then press enter: ", distances[i]);
+        uart_flush();
+        char c = uart_getchar();
+        while (c != '\r') {
+            uart_puts("Unkown key pressed, press enter: ");
+            c = uart_getchar();
+        }
+
+        for (uint32_t j = 0; j < NUM_SAMPLE_PER_DISTANCE; j++) {
+            measurements[j] = total_cycles();
+            delay_ms(200);
+        }
+
+        insertion_sort(measurements, NUM_SAMPLE_PER_DISTANCE);
+        times[i] = measurements[(NUM_SAMPLE_PER_DISTANCE - 1) / 2]; // median
+        uart_puts("%lu cm: %lu cycles", (unsigned long)distances[i], (unsigned long)times[i]);
+    }
+
+    const float k = param_beta1();
+    const float m = param_beta0();
+
+    uart_puts("Matched Line: d = %g * t + %g", k, m);
+    const float speed = 2 * k * CLK_SYS_HZ / 100;
+    uart_puts("Estimated Speed of Sound (in m/s): %g", speed);
+
+    while (1) {
+        uart_puts("Distance: %.1f cm", k * total_cycles() + m);
+        delay_ms(200);
+    };
+}
