@@ -10,10 +10,11 @@
 #define TRIG_PIN 2u
 #define ECHO_PIN 3u
 
-#define SPEED_OF_SOUND 343u // mm/ms or also m/s, in air at 20 degrees
+#define SPEED_OF_SOUND 343u // mm/ms or also m/s, in air at 20 degrees, here for reference
 
 #define NUM_SAMPLE 8
-#define NUM_SAMPLE_PER_DISTANCE 21
+#define NUM_SAMPLE_PER_DISTANCE 5
+#define NEXT_ECHO_DELAY 60 // ms
 
 static const uint32_t distances[NUM_SAMPLE] = {15, 13, 11, 10, 8, 6, 5, 4}; // in cm, y
 static uint32_t times[NUM_SAMPLE];                                          // t
@@ -104,7 +105,7 @@ int main(void) {
 
         for (uint32_t j = 0; j < NUM_SAMPLE_PER_DISTANCE; j++) {
             measurements[j] = total_cycles();
-            delay_ms(200);
+            delay_ms(NEXT_ECHO_DELAY);
         }
 
         insertion_sort(measurements, NUM_SAMPLE_PER_DISTANCE);
@@ -121,6 +122,6 @@ int main(void) {
 
     while (1) {
         uart_puts("Distance: %.1f cm", k * total_cycles() + m);
-        delay_ms(200);
+        delay_ms(NEXT_ECHO_DELAY);
     };
 }
