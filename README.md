@@ -1,14 +1,15 @@
 # sonar
 
-Estimates the speed of sound with least squares, then uses it to measure distance with an HC-SR04.
+Measures distance with an HC-SR04 by fitting echo times to known distances with least squares.
 Bare-metal RISC-V on a Raspberry Pi Pico 2 W. No SDK.
 
 ## How it works
 
 1. Place an object at known distances and press Enter at each one.
-2. Least squares fits `d = k * t + m` to the echo times.
-3. The speed of sound is `2 * k` times the clock rate, in cm/s.
-4. Every reading after that goes through the same line.
+2. Least squares fits `d = k * t + m`, with `t` the echo time in CPU cycles.
+3. Every reading after that goes through the same line.
+4. As a check, `2 * k` times the clock rate gives the speed of sound, in cm/s. The further it is from
+   343 m/s, the less accurate the fit.
 
 ```
 Matched Line: d = 0.00129893 * t + 0.316682
