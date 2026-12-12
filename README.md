@@ -1,7 +1,19 @@
 # sonar
 
-Measures distance with an HC-SR04 ultrasonic sensor and calibrates it with least squares, running
-bare-metal on the RISC-V cores of a Raspberry Pi Pico 2 W. No SDK.
+Estimates the speed of sound with least squares, then uses it to measure distance with an HC-SR04.
+Bare-metal RISC-V on a Raspberry Pi Pico 2 W. No SDK.
+
+## How it works
+
+1. Place an object at known distances and press Enter at each one.
+2. Least squares fits `d = k * t + m` to the echo times.
+3. The speed of sound is `2 * k` times the clock rate, in cm/s.
+4. Every reading after that goes through the same line.
+
+```
+Matched Line: d = 0.00129893 * t + 0.316682
+Estimated Speed of Sound (in m/s): 311.742
+```
 
 ## Wiring
 
@@ -13,9 +25,6 @@ bare-metal on the RISC-V cores of a Raspberry Pi Pico 2 W. No SDK.
 | GPIO 4 / GPIO 5 | OLED SDA / SCL (SSD1306, 0x3C) |
 | VBUS            | HC-SR04 VCC (5 V)              |
 | GND             | HC-SR04 GND and OLED GND       |
-
-ECHO outputs 5 V, which the RP2350's GPIOs tolerate while the chip is powered. Powered from VBUS,
-the sensor and the Pico turn on together, so ECHO can go straight to GPIO 3.
 
 ## Build and flash
 
