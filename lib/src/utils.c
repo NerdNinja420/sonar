@@ -1,5 +1,17 @@
 #include "utils.h"
+
+#include "i2c.h"
+#include "oled.h"
 #include "startup.h"
+#include "uart.h"
+
+#define BAUD_RATE 115200
+
+void pico_init(void) {
+    uart_init(BAUD_RATE);
+    i2c_init();
+    oled_init();
+}
 
 uint32_t cycles(void) {
     uint32_t c;

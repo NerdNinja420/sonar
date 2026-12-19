@@ -21,25 +21,25 @@ static uint32_t times[NUM_SAMPLE];                                          // t
 static uint32_t measurements[NUM_SAMPLE_PER_DISTANCE];
 
 static void init_pins(void) {
-    *PADS_BANK0_GPIO(TRIG_PIN) &= ~(1 << 8);
-    *SIO_GPIO_OE_SET |= 1 << TRIG_PIN;
+    PADS_BANK0_GPIO(TRIG_PIN) &= ~(1 << 8);
+    SIO_GPIO_OE_SET |= 1 << TRIG_PIN;
 
-    *PADS_BANK0_GPIO(ECHO_PIN) &= ~(1 << 8);
-    *PADS_BANK0_GPIO(ECHO_PIN) |= 1 << 6;
+    PADS_BANK0_GPIO(ECHO_PIN) &= ~(1 << 8);
+    PADS_BANK0_GPIO(ECHO_PIN) |= 1 << 6;
 
-    *IO_BANK0_CTRL_GPIO(TRIG_PIN) = 0x05;
-    *IO_BANK0_CTRL_GPIO(ECHO_PIN) = 0x05;
+    IO_BANK0_CTRL_GPIO(TRIG_PIN) = 0x05;
+    IO_BANK0_CTRL_GPIO(ECHO_PIN) = 0x05;
 }
 
 static uint32_t total_cycles(void) {
-    *SIO_GPIO_OUT |= 1 << TRIG_PIN;
+    SIO_GPIO_OUT |= 1 << TRIG_PIN;
     delay_us(10);
-    *SIO_GPIO_OUT &= ~(1 << TRIG_PIN);
+    SIO_GPIO_OUT &= ~(1 << TRIG_PIN);
 
     uint32_t echo_rise_at = 0;
-    while (!(*SIO_GPIO_IN & (1 << ECHO_PIN)));
+    while (!(SIO_GPIO_IN & (1 << ECHO_PIN)));
     echo_rise_at = cycles();
-    while (*SIO_GPIO_IN & (1 << ECHO_PIN));
+    while (SIO_GPIO_IN & (1 << ECHO_PIN));
 
     return cycles() - echo_rise_at;
 }

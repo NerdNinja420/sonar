@@ -2,16 +2,13 @@
 #include <stdint.h>
 
 /*
- * Bare-metal SSD1306 OLED driver for RP2350.
+ * Bare-metal driver for a 128x64 SSD1306 OLED at I2C address 0x3c.
  *
- * Requires the DW APB I2C driver (i2c.h). Call i2c_init() before oled_init().
- * The driver uses a 1024-byte framebuffer in SRAM; all pixel writes target the
- * framebuffer only. Call oled_blit() to push the framebuffer to the display.
+ * Every drawing function changes a 1024-byte framebuffer in SRAM. Nothing reaches the screen until
+ * oled_blit() sends the framebuffer over I2C.
  *
- * Hardware: 128x64 SSD1306, I2C address 0x3C, GPIO4=SDA, GPIO5=SCL.
- *
- * NOTE: oled_init() calls i2c_set_addr(0x3C) internally. If other I2C devices
- * share the bus, call i2c_set_addr() to restore their address before use.
+ * oled_init() sets the I2C address to 0x3c. If other devices share the bus, set theirs again before
+ * talking to them.
  *
  * Typical usage:
  *   i2c_init();
@@ -23,24 +20,26 @@
 
 #define SCREEN_WIDTH 128u
 #define SCREEN_HEIGHT 64u
-#define NUM_PAGES (SCREEN_HEIGHT / 8u) /* 8 vertical pixels per page-row */
+
+/* The SSD1306 groups rows into pages: one byte holds 8 pixels stacked vertically. */
+#define NUM_PAGES (SCREEN_HEIGHT / 8u)
+
 #define TOTAL_BYTES (SCREEN_WIDTH * NUM_PAGES)
 
-/* Initialize the SSD1306 controller. Must be called after i2c_init(). */
+/* Set up the SSD1306 and turn it on. Call i2c_init() first. */
 void oled_init(void);
 
-/* Set or clear a single pixel in the framebuffer.
- * x: column 0-127, y: row 0-63, on: 1=set, 0=clear. */
+/* Turn one pixel on (1) or off (0). x is 0-127, y is 0-63; anything outside is ignored. */
 void oled_set_pixel(uint8_t x, uint8_t y, uint8_t on);
 
-/* Bulk-copy a 1024-byte buffer into the framebuffer. */
+/* Copy a whole 1024-byte frame into the framebuffer. */
 void oled_set_buffer(const uint8_t *buf);
 
-/* Fill the framebuffer with 0x00 (all pixels off). */
+/* Turn every pixel off. */
 void oled_clear(void);
 
-/* Fill the framebuffer with 0xFF (all pixels on). */
+/* Turn every pixel on. */
 void oled_fill(void);
 
-/* Push the framebuffer to the display over I2C. */
+/* Send the framebuffer to the screen. */
 void oled_blit(void);

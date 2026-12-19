@@ -22,3 +22,8 @@ void delay_ms(uint32_t ms);
  * The argument is bounded by the same 358 s wrap - anything near that is a bug.
  */
 void delay_us(uint32_t us);
+
+/*
+ * Initialises `uart`, `i2c` and `oled`.
+ */
+void pico_init(void);
