@@ -38,6 +38,9 @@ void oled_set_buffer(const uint8_t *buf);
 /* Turn every pixel off. */
 void oled_clear(void);
 
+/* `oled_fill`, pause 500 ms then `oled_clear`. Each phase ending with a `oled_blit` */
+void oled_test();
+
 /* Turn every pixel on. */
 void oled_fill(void);
 

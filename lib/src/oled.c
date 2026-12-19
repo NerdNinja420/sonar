@@ -1,8 +1,10 @@
 #include "oled.h"
-#include "i2c.h"
-#include "utils.h"
+
 #include <stdint.h>
 #include <string.h>
+
+#include "i2c.h"
+#include "utils.h"
 
 #define OLED_ADDR 0x3cu
 
@@ -64,7 +66,8 @@ void oled_init(void) {
     oled_cmd(0x00u); // horizontal: each byte moves one column right, then wraps to the next page
 
     oled_cmd(CMD_SET_SEG_REMAP); // column 127 is SEG0: mirrors the image horizontally
-    oled_cmd(CMD_SET_COM_SCAN);  // scan COM63 to COM0: mirrors it vertically, so it ends up right way up
+    oled_cmd(
+        CMD_SET_COM_SCAN); // scan COM63 to COM0: mirrors it vertically, so it ends up right way up
 
     oled_cmd(CMD_SET_COM_PINS);
     oled_cmd(0x12u); // alternative configuration, the one 128x64 panels are wired for
@@ -116,4 +119,12 @@ void oled_blit(void) {
     i2c_write(OLED_DATA);
     for (uint16_t i = 0; i < TOTAL_BYTES; i++) i2c_write(framebuffer[i]);
     i2c_stop();
+}
+
+void oled_test() {
+    oled_fill();
+    oled_blit();
+    delay_ms(500);
+    oled_clear();
+    oled_blit();
 }
