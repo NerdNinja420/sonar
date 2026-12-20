@@ -29,7 +29,7 @@ OPT ?= -Os
 CFLAGS = \
 	$(ARCH) \
 	$(OPT) \
-	-Wall -Wextra -Werror -Wno-unused \
+	-Wall -Wextra -Werror \
 	-ffreestanding \
 	-ffunction-sections \
 	-fdata-sections \

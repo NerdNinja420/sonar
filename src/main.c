@@ -109,7 +109,7 @@ int main(void) {
         while (c != '\r') {
             snprintf(buf,
                      sizeof(buf),
-                     "Unkown key pressed!\nPlace the object at distance %lu cm, then press enter: ",
+                     "Unknown key pressed!\nPlace the object at distance %lu cm, then press enter: ",
                      distances[i]);
             oled_clear();
             text_draw_string(0, 0, buf);
@@ -139,11 +139,6 @@ int main(void) {
     const float k = param_beta1();
     const float m = param_beta0();
     const float speed = 2 * k * CLK_SYS_HZ / 100;
-
-    // For testing
-    // const float k = 0.00134f;
-    // const float m = -0.43499f;
-    // const float speed = 321.007;
 
     while (1) {
         oled_clear();
