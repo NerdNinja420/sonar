@@ -3,6 +3,8 @@
 Measures distance with an HC-SR04 by fitting echo times to known distances with least squares.
 Bare-metal RISC-V on a Raspberry Pi Pico 2 W. No SDK.
 
+![Fitted line, speed of sound and distance on the OLED](demo/oled.jpg)
+
 ## How it works
 
 1. Place an object at known distances and press Enter at each one.

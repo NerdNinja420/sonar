@@ -1,14 +1,10 @@
+
 #include "text.h"
 
 #include <stdint.h>
 
 #include "font.h"
 #include "oled.h"
-
-#define GLYPH_WIDTH 5u
-#define GLYPH_HEIGHT 7u
-#define CHAR_ADVANCE (GLYPH_WIDTH + 1u)
-#define LINE_HEIGHT (GLYPH_HEIGHT + 1u)
 
 void text_draw_char(uint32_t x0, uint32_t y0, char c) {
     if (c < ' ' || c > '~') return;

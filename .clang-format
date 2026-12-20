@@ -31,4 +31,12 @@ BraceWrapping:
   SplitEmptyFunction: false                           # Keep empty functions as {}
   SplitEmptyRecord: false                             # Keep empty structs/classes as {}
   SplitEmptyNamespace: false                          # Keep empty namespaces as {}
-   
+
+SeparateDefinitionBlocks: Always                      # Blank line before every function/struct/enum definition
+IncludeBlocks: Regroup                                # Re-split includes into the groups below, blank line between
+IncludeCategories:                                    # <system> first, then "local"
+  - Regex: '^<'
+    Priority: 1
+  - Regex: '^"'
+    Priority: 2
+SortIncludes: CaseInsensitive                         # Sort includes ignoring case

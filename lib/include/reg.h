@@ -1,8 +1,9 @@
 #pragma once
+#include <stdint.h> // IWYU pragma: keep
 
 /*
- * GPIO and reset registers, shared by the drivers and by projects. Each name is the register itself,
- * already dereferenced, so it reads and writes like a variable: `SIO_GPIO_OUT |= 1u << 2`.
+ * GPIO and reset registers, shared by the drivers and by projects. Each name is the register
+ * itself, already dereferenced, so it reads and writes like a variable: `SIO_GPIO_OUT |= 1u << 2`.
  */
 
 #define REG(n) *(volatile uint32_t *)(n)
@@ -33,7 +34,8 @@
 #define SIO_GPIO_OE_CLR REG(SIO_BASE + 0x040u)
 #define SIO_GPIO_OE_XOR REG(SIO_BASE + 0x048u)
 
-/* Resets: one bit per peripheral. RESET holds it in reset, RESET_DONE reads 1 once it runs. Page 506. */
+/* Resets: one bit per peripheral. RESET holds it in reset, RESET_DONE reads 1 once it runs. Page
+ * 506. */
 #define RESETS_BASE 0x40020000u
 #define RESETS_RESET REG(RESETS_BASE + 0x0u)
 #define RESETS_RESET_DONE REG(RESETS_BASE + 0x8u)

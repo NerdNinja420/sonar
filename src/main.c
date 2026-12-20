@@ -1,11 +1,14 @@
+#include <stdint.h>
+#include <stdio.h>
+#include <sys/types.h>
+
 #include "i2c.h"
 #include "oled.h"
 #include "reg.h"
 #include "startup.h"
+#include "text.h"
 #include "uart.h"
 #include "utils.h"
-#include <stdint.h>
-#include <sys/types.h>
 
 #define TRIG_PIN 2u
 #define ECHO_PIN 3u
@@ -20,7 +23,7 @@ static const uint32_t distances[NUM_SAMPLE] = {15, 13, 11, 10, 8, 6, 5, 4}; // i
 static uint32_t times[NUM_SAMPLE];                                          // t
 static uint32_t measurements[NUM_SAMPLE_PER_DISTANCE];
 
-static void init_pins(void) {
+static void pins_init(void) {
     PADS_BANK0_GPIO(TRIG_PIN) &= ~(1 << 8);
     SIO_GPIO_OE_SET |= 1 << TRIG_PIN;
 
@@ -86,20 +89,32 @@ static void insertion_sort(uint32_t *data, uint32_t len) {
 }
 
 int main(void) {
-    uart_init(115200);
-    i2c_init();
-    oled_init();
-    init_pins();
+    pico_init();
+    pins_init();
 
-    oled_fill();
-    oled_blit();
+    oled_test();
+
+    char buf[255];
 
     for (uint32_t i = 0; i < NUM_SAMPLE; i++) {
-        uart_puts("Place the object at distance %lu cm, then press enter: ", distances[i]);
+        snprintf(buf,
+                 sizeof(buf),
+                 "Place the object at distance %lu cm, then press enter: \n",
+                 distances[i]);
+        text_draw_string(0, 0, buf);
+        oled_blit();
+
         uart_flush();
         char c = uart_getchar();
         while (c != '\r') {
-            uart_puts("Unkown key pressed, press enter: ");
+            snprintf(buf,
+                     sizeof(buf),
+                     "Unkown key pressed!\nPlace the object at distance %lu cm, then press enter: ",
+                     distances[i]);
+            oled_clear();
+            text_draw_string(0, 0, buf);
+            oled_blit();
+
             c = uart_getchar();
         }
 
@@ -110,18 +125,39 @@ int main(void) {
 
         insertion_sort(measurements, NUM_SAMPLE_PER_DISTANCE);
         times[i] = measurements[(NUM_SAMPLE_PER_DISTANCE - 1) / 2]; // median
-        uart_puts("%lu cm: %lu cycles", (unsigned long)distances[i], (unsigned long)times[i]);
+        snprintf(buf,
+                 sizeof(buf),
+                 "%lu cm: %lu cycles",
+                 (unsigned long)distances[i],
+                 (unsigned long)times[i]);
+        oled_clear();
+        text_draw_string(0, 0, buf);
+        oled_blit();
+        delay_ms(1000);
     }
 
     const float k = param_beta1();
     const float m = param_beta0();
-
-    uart_puts("Matched Line: d = %g * t + %g", k, m);
     const float speed = 2 * k * CLK_SYS_HZ / 100;
-    uart_puts("Estimated Speed of Sound (in m/s): %g", speed);
+
+    // For testing
+    // const float k = 0.00134f;
+    // const float m = -0.43499f;
+    // const float speed = 321.007;
 
     while (1) {
-        uart_puts("Distance: %.1f cm", k * total_cycles() + m);
+        oled_clear();
+
+        snprintf(buf, sizeof(buf), "Matched Line:\nd = %.5f * t %+.5f", k, m);
+        text_draw_string(0, 0, buf);
+
+        snprintf(buf, sizeof(buf), "Estimated Speed of Sound: %g m/s", speed);
+        text_draw_string(0, 3 * LINE_HEIGHT, buf);
+
+        snprintf(buf, sizeof(buf), "Distance: %.1f cm", k * total_cycles() + m);
+        text_draw_string(0, 6 * LINE_HEIGHT, buf);
+
+        oled_blit();
         delay_ms(NEXT_ECHO_DELAY);
     };
 }

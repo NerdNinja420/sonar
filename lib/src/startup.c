@@ -1,6 +1,8 @@
 #include "startup.h"
-#include "reg.h"
+
 #include <stdint.h>
+
+#include "reg.h"
 
 /* Crystal oscillator registers. Page 560. */
 #define XOSC_BASE 0x40048000u
@@ -159,8 +161,8 @@ void _start_c(void) {
      *    the processor socket.
      *
      *   a) XOSC: start the 12 MHz crystal and wait until it is stable. */
-    XOSC_CTRL =
-        (0xfabu << 12) | 0xaa0u; // ENABLE = 0xfab, the only value that turns it on. FREQ_RANGE = 1-15 MHz
+    XOSC_CTRL = (0xfabu << 12) |
+                0xaa0u; // ENABLE = 0xfab, the only value that turns it on. FREQ_RANGE = 1-15 MHz
     while (!(XOSC_STATUS & (1u << 31))); // STABLE
 
     /*   b) clk_ref from XOSC. */

@@ -1,6 +1,11 @@
 #pragma once
 #include <stdint.h>
 
+#define GLYPH_WIDTH 5u
+#define GLYPH_HEIGHT 7u
+#define CHAR_ADVANCE (GLYPH_WIDTH + 1u)
+#define LINE_HEIGHT (GLYPH_HEIGHT + 1u)
+
 /*
  * Text in a 5x7 font on top of the OLED framebuffer. Like the other drawing functions, nothing
  * reaches the screen until oled_blit().
