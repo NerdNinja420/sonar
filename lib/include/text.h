@@ -8,9 +8,9 @@
 
 /*
  * Text in a 5x7 font on top of the OLED framebuffer. Like the other drawing functions, nothing
- * reaches the screen until oled_blit().
+ * shows up on the screen until oled_blit().
  *
- * A character takes 6x8 pixels including its gap, so the screen fits 8 lines of 21 characters.
+ * A character is 6x8 pixels including its gap, so the screen fits 8 lines of 21 characters.
  */
 
 /* Draw one character with its top-left corner at (x0, y0). Anything but ' ' to '~' is ignored. */
